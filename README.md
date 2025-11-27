@@ -85,7 +85,7 @@ The contract properly handles multiple inheritance by overriding `_update()` to 
 ### TokenSale Contract
 
 **Contract File:** [`contracts/TokenSale.sol`](contracts/TokenSale.sol)  
-**Etherscan:** `https://etherscan.io/address/0xee76a46e117a4015e482e280a21967cf62ebda04`
+**Etherscan:** `https://etherscan.io/address/0x982baf3b1b15cb5ac3e0c87e5e2c7cf0039608f5`
 
 A secure, production-ready token sale contract that handles USDT payments for ENSCHILE tokens. The contract implements multiple security layers and follows OpenZeppelin best practices.
 

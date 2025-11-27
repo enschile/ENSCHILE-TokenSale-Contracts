@@ -18,10 +18,13 @@ $$$$$$$$/ $$/   $$/  $$$$$$/   $$$$$$/  $$/   $$/ $$$$$$/ $$$$$$$$/ $$$$$$$$/
 pragma solidity ^0.8.28;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
 contract TokenSale is ReentrancyGuard, Ownable {
+    using SafeERC20 for IERC20;
+    
     IERC20 public immutable tokenToSell;
     IERC20 public immutable paymentToken;
     address public immutable usdtReceiver;
@@ -74,17 +77,10 @@ contract TokenSale is ReentrancyGuard, Ownable {
         require(userBalance >= usdtCost, "TokenSale: insufficient USDT balance");
         require(userAllowance >= usdtCost, "TokenSale: insufficient USDT allowance");
         
+        paymentToken.safeTransferFrom(msg.sender, usdtReceiver, usdtCost);
+        tokenToSell.safeTransfer(msg.sender, tokenAmount);
+        
         userPurchased[msg.sender] = newTotal;
-        
-        require(
-            paymentToken.transferFrom(msg.sender, usdtReceiver, usdtCost),
-            "TokenSale: USDT transfer failed"
-        );
-        
-        require(
-            tokenToSell.transfer(msg.sender, tokenAmount),
-            "TokenSale: token transfer failed"
-        );
         
         emit TokensPurchased(msg.sender, tokenAmount, usdtCost);
     }
@@ -96,10 +92,7 @@ contract TokenSale is ReentrancyGuard, Ownable {
         uint256 contractBalance = tokenToSell.balanceOf(address(this));
         require(contractBalance >= amount, "TokenSale: insufficient tokens in contract");
         
-        require(
-            tokenToSell.transfer(to, amount),
-            "TokenSale: token transfer failed"
-        );
+        tokenToSell.safeTransfer(to, amount);
         
         emit TokensWithdrawn(to, amount);
     }
@@ -116,4 +109,3 @@ contract TokenSale is ReentrancyGuard, Ownable {
         return PRICE_PER_TOKEN;
     }
 }
-
